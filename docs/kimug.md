@@ -439,7 +439,7 @@ The `KimugControlPanelAdapter` reads and writes the values directly as propertie
 
 Action buttons (CSRF-protected with `plone.protect` authenticator tokens):
 
-- **Check settings** — `check_keycloak_settings(plugin)` requests a client-credentials token from Keycloak with the stored settings and, for `oidc`, verifies the configured redirect URIs against the Keycloak client; the result is shown as a success/danger alert.
+- **Check settings** — `check_keycloak_settings(plugin)` requests a client-credentials token from Keycloak with the stored settings and, for `oidc`, verifies the configured redirect URIs against the Keycloak client (a relative URI there is resolved against the client's root URL, as Keycloak does); the result is shown as a success/danger alert.
 - **Import users** — triggers `@@keycloak_users` / `@@keycloak_sso_apps_users`.
 - **Set sso-apps users local roles on their municipality folder** — triggers `@@set_sso_apps_permissions`; a second button runs it in `dry-run` mode (report only, no changes).
 - **Toggle debug mode** — flips the `pas.plugins.kimug.log` registry record (`@@toggle_debug_mode`); when active, the plugin logs every extraction/verification/role decision.

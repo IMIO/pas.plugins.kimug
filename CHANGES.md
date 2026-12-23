@@ -1,7 +1,11 @@
 ## 2.0.1 (unreleased)
 
 
-- Nothing changed yet.
+- WEB-4556 : Fix the settings check of the control panel, which reported an
+  error when the Keycloak client has a relative redirect URI
+  (`/acl_users/oidc/callback`): resolve it against the root URL of the client,
+  as Keycloak does. Name the plugin in the logged error.
+  [remdub]
 
 
 ## 2.0.0 (2026-11-16)

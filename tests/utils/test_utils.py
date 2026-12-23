@@ -960,6 +960,81 @@ class TestSetOidcSettings:
         conn.close.assert_called_once()
 
 
+class TestCheckRedirectUris:
+    CALLBACK = "https://www.arlon.be/acl_users/oidc/callback"
+
+    def _mock_response(self, client):
+        resp = MagicMock()
+        resp.status_code = 200
+        resp.json.return_value = [client]
+        return resp
+
+    @pytest.mark.parametrize(
+        "client,expected",
+        [
+            pytest.param(
+                {
+                    "rootUrl": "https://www.arlon.be",
+                    "redirectUris": ["/acl_users/oidc/callback"],
+                },
+                True,
+                id="relative",
+            ),
+            pytest.param(
+                {"rootUrl": "https://www.arlon.be", "redirectUris": ["/*"]},
+                True,
+                id="relative-wildcard",
+            ),
+            pytest.param(
+                {
+                    "rootUrl": "https://arlon.preprod.imio.be",
+                    "redirectUris": ["/acl_users/oidc/callback"],
+                },
+                False,
+                id="relative-other-host",
+            ),
+            pytest.param(
+                # Keycloak concatenates: https://www.arlon.be//acl_users/...
+                {
+                    "rootUrl": "https://www.arlon.be/",
+                    "redirectUris": ["/acl_users/oidc/callback"],
+                },
+                False,
+                id="relative-root-url-with-trailing-slash",
+            ),
+            pytest.param(
+                # Keycloak resolves it against its own URL
+                {"redirectUris": ["/acl_users/oidc/callback"]},
+                False,
+                id="relative-without-root-url",
+            ),
+            pytest.param(
+                {"redirectUris": ["https://www.arlon.be/*"]},
+                True,
+                id="absolute-wildcard",
+            ),
+        ],
+    )
+    def test_check_redirect_uris(self, portal, client, expected):
+        """The check accepts the redirect URIs that Keycloak itself accepts."""
+        utils.get_plugin("oidc").redirect_uris = (self.CALLBACK,)
+        with patch(
+            "pas.plugins.kimug.utils.requests.get",
+            return_value=self._mock_response(client),
+        ):
+            assert utils._check_redirect_uris("smartweb", "tok") is expected
+
+    def test_mismatch_log_names_the_plugin(self, portal, caplog):
+        """The error logged on a mismatch says which plugin is concerned."""
+        utils.get_plugin("oidc").redirect_uris = (self.CALLBACK,)
+        with (
+            patch.object(utils, "get_client_access_token", return_value="tok"),
+            patch.object(utils, "_check_redirect_uris", return_value=False),
+        ):
+            assert utils.check_keycloak_settings("oidc") is False
+        assert "do not match OIDC settings for plugin oidc" in caplog.text
+
+
 class TestIsLogActive:
     def test_is_log_active_default_false(self, portal):
         """is_log_active returns False when registry record is set to False (default)."""

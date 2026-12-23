@@ -707,7 +707,12 @@ def _check_redirect_uris(client_id: str, access_token: str) -> bool:
     if not redirect_uris:
         logger.error("No redirect_uris found for client")
         return False
+    # Keycloak resolves a relative redirect URI against the client's root URL,
+    # or against its own URL when the client has none.
+    root_url = client.get("rootUrl") or keycloak_url.rstrip("/")
     for redirect_uri in redirect_uris:
+        if redirect_uri.startswith("/"):
+            redirect_uri = f"{root_url}{redirect_uri}"
         if redirect_uri.endswith("/*"):
             redirect_uri = redirect_uri[:-2]
         for oidc_redirect_uri in oidc.redirect_uris:
@@ -752,7 +757,7 @@ def check_keycloak_settings(plugin="oidc") -> bool:
     if oidc.redirect_uris:
         if _check_redirect_uris(client_id, access_token) is False:
             logger.error(
-                "Redirect URIs in Keycloak do not match OIDC settings for plugin {plugin}"
+                f"Redirect URIs in Keycloak do not match OIDC settings for plugin {plugin}"
             )
             return False
     return True
