@@ -44,7 +44,7 @@ Key responsibilities:
 - **Provisioning** — auto-create Plone users on first Bearer login, bulk-import users from Keycloak groups, and migrate legacy Plone user ids to Keycloak ids.
 - **Configuration** — all settings are read from environment variables at Zope startup and applied to the plugins, with a Plone control panel for inspection and overrides.
 
-**Package facts** (from `setup.py`): version `1.8.1.dev0`, license GPLv2, Python 3.10–3.13, Plone 6.0/6.1. Dependencies: `pas.plugins.oidc>=2.0.0b4`, `python-keycloak`, `PyJWT[crypto]>=2.6`, `plone.api`, `Products.CMFPlone`.
+**Package facts** (from `pyproject.toml`): status Production/Stable, license GPLv2, Python 3.11–3.14, Plone 6.2. Dependencies: `pas.plugins.oidc>=2.1.0`, `python-keycloak`, `PyJWT[crypto]>=2.6`, `plone.api`, `plone.base`, `Products.CMFPlone`.
 
 ## Architecture
 
@@ -467,7 +467,7 @@ The last three override the Plone defaults: user management happens in Keycloak 
 
 ## Installation and GenericSetup
 
-The package is auto-discovered by Plone via `z3c.autoinclude`. Installing the `pas.plugins.kimug:default` profile triggers `setuphandlers.post_install`, which:
+The package is auto-discovered by Plone via the `plone.autoinclude.plugin` entry point. Installing the `pas.plugins.kimug:default` profile triggers `setuphandlers.post_install`, which:
 
 1. creates the `oidc` plugin (all PAS interfaces activated, moved to the end of each interface list);
 2. creates the `oidc_sso_apps` plugin with `challenge=False` (its `IChallengePlugin` activation is removed so interactive logins stay on `oidc`);

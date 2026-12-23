@@ -5,7 +5,7 @@ Plone PAS plugin that authenticates iMio Keycloak users ("Wallonie Connect" SSO)
 ## Build & Run
 
 ```bash
-make install        # Install Plone 6.2.3 in .venv with uv (aliases: build, all; PLONE_VERSION=… to override)
+make install        # Install Plone 6.2.4 in .venv with uv (aliases: build, all; PLONE_VERSION=… to override)
 make config         # Create instance configuration
 make create-site    # Create a new Plone site
 make start          # Start Plone on localhost:8080
@@ -17,14 +17,14 @@ Tests require a Docker Keycloak instance (managed by pytest-docker via `tests/do
 
 ```bash
 .venv/bin/pytest tests -s          # Run the test suite (preferred)
-make test                          # Same via tox on Plone 6.2.3 (uvx --with tox-uv tox -e test)
+make test                          # Same via tox on Plone 6.2.4 (uvx --with tox-uv tox -e test)
 uvx --with tox-uv tox -e test -- tests/plugin/    # Run a specific test directory
 uvx --with tox-uv tox -e test -- -k test_name     # Run a single test by name
-uvx --with tox-uv tox -e py312-plone61            # One Plone / Python combination of the matrix
+uvx --with tox-uv tox -e py312-plone62            # One Plone / Python combination of the matrix
 make test-coverage                 # Tests with coverage report
 ```
 
-CI (`.github/workflows/test-matrix.yml`) runs the tox matrix Plone 6.2.3 and 6.1 × Python 3.10/3.13.
+CI (`.github/workflows/test-matrix.yml`) runs the tox matrix Plone 6.2.4 × Python 3.11/3.14.
 
 Test credentials: master admin `admin`/`admin`; OIDC user `kimug` / password `kimug` / email `kimug@imio.be`; SSO-apps user `imio-apps-plone_belleville-ac`.
 
@@ -119,4 +119,4 @@ All configuration is environment-driven (set by puppet in production) and applie
 - **plone.autoinclude**: Plugin auto-discovered by Plone via the `plone.autoinclude.plugin` entry point
 - **Testing layers**: `PloneSandboxLayer` + `PLONE_APP_CONTENTTYPES_FIXTURE`; pytest-plone fixtures; pytest-docker for Keycloak
 - **Dependencies** (`pyproject.toml`): `pas.plugins.oidc>=2.1.0`, `python-keycloak`, `PyJWT[crypto]>=2.6`, `plone.api`, `plone.base`
-- Python ≥ 3.10, Plone 6.1/6.2, GPLv2
+- Python ≥ 3.11, Plone 6.2, GPLv2

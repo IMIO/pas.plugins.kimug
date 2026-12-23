@@ -1,6 +1,9 @@
 ## 2.0.1 (unreleased)
 
 
+- Support Plone 6.2 / Python >=3.11 only
+  [remdub]
+
 - WEB-4556 : Fix the settings check of the control panel, which reported an
   error when the Keycloak client has a relative redirect URI
   (`/acl_users/oidc/callback`): resolve it against the root URL of the client,

@@ -12,8 +12,8 @@ Full documentation, with architecture and authentication-flow diagrams, is in [d
 
 ### Install pas.plugins.kimug:
 
-Requires [uv](https://docs.astral.sh/uv/). This installs Plone 6.2.3 in `.venv`
-(use `PLONE_VERSION=6.1.6 make install` for another version):
+Requires [uv](https://docs.astral.sh/uv/). This installs Plone 6.2.4 in `.venv`
+(use `PLONE_VERSION=6.2-latest make install` for another version):
 
 ```shell
 make install
@@ -77,7 +77,7 @@ Through tox, as the CI does (`make test-all` runs every Plone / Python combinati
 
 ```shell
 make test
-uvx --with tox-uv tox -e py312-plone61
+uvx --with tox-uv tox -e py312-plone62
 ```
 
 ### Lint
