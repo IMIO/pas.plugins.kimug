@@ -272,6 +272,80 @@ class TestUtils:
         return resp
 
 
+class TestGetKeycloakUsersFromOidc:
+    ALICE = {"id": "uid-1", "username": "alice", "email": "alice@example.com"}
+    BOB = {"id": "uid-2", "username": "bob", "email": "bob@example.com"}
+    CAROL = {"id": "uid-3", "username": "carol", "email": "carol@example.com"}
+
+    def _mock_response(self, data):
+        resp = MagicMock()
+        resp.json.return_value = data
+        resp.raise_for_status.return_value = None
+        return resp
+
+    def _get_users(self, allowed_groups, responses):
+        """Call the function with mocked Keycloak responses, in request order."""
+        utils.get_plugin("oidc").allowed_groups = allowed_groups
+        with patch(
+            "pas.plugins.kimug.utils.get_client_access_token", return_value="tok"
+        ):
+            with patch("pas.plugins.kimug.utils.requests.get") as mock_get:
+                mock_get.side_effect = responses
+                return utils.get_keycloak_users_from_oidc()
+
+    def test_returns_members_of_every_allowed_group_once(self, portal):
+        """Members of all the allowed groups are returned, without duplicates."""
+        groups = [
+            {"id": "grp-a", "name": "group A"},
+            {"id": "grp-other", "name": "not allowed"},
+            {"id": "grp-b", "name": "group B"},
+        ]
+        result = self._get_users(
+            ("group A", "group B"),
+            [
+                self._mock_response(groups),
+                self._mock_response([self.ALICE, self.BOB]),
+                self._mock_response([self.BOB, self.CAROL]),
+            ],
+        )
+        assert [u["username"] for u in result] == ["alice", "bob", "carol"]
+
+    def test_error_on_one_group_returns_empty_list(self, portal):
+        """No partial result when the members of a group cannot be fetched."""
+        groups = [
+            {"id": "grp-a", "name": "group A"},
+            {"id": "grp-b", "name": "group B"},
+        ]
+        result = self._get_users(
+            ("group A", "group B"),
+            [
+                self._mock_response(groups),
+                self._mock_response([self.ALICE]),
+                requests.exceptions.RequestException("members error"),
+            ],
+        )
+        assert result == []
+
+    def test_skips_users_without_email(self, portal):
+        """Users missing an email are excluded."""
+        result = self._get_users(
+            ("group A",),
+            [
+                self._mock_response([{"id": "grp-a", "name": "group A"}]),
+                self._mock_response([self.ALICE, {"id": "uid-4", "username": "dave"}]),
+            ],
+        )
+        assert [u["username"] for u in result] == ["alice"]
+
+    def test_no_matching_group_returns_empty_list(self, portal):
+        """If no allowed group exists in the realm the function returns []."""
+        result = self._get_users(
+            ("missing",),
+            [self._mock_response([{"id": "grp-a", "name": "group A"}])],
+        )
+        assert result == []
+
+
 class TestGetKeycloakUsersFromOidcSsoApps:
     def _configure_plugin(self):
         plugin = utils.get_plugin("oidc_sso_apps")

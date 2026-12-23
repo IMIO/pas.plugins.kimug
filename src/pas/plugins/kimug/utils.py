@@ -849,7 +849,7 @@ def get_keycloak_users_from_oidc():
         logger.error(f"Groups '{group_names}' not found in Keycloak realm '{realm}'")
         return []
 
-    users = []
+    users = {}
     headers = {"Authorization": f"Bearer {access_token}"}
     for group_id in group_ids:
         url = f"{keycloak_url}admin/realms/{realm}/groups/{group_id}/members?max=100000"
@@ -869,10 +869,8 @@ def get_keycloak_users_from_oidc():
                 }
                 # Only include users that have both username and email
                 if user_info["username"] and user_info["email"]:
-                    users.append(user_info)
-
-            logger.info(f"Retrieved {len(users)} users from Keycloak realm '{realm}'")
-            return users
+                    # A user can be a member of several groups
+                    users[user_info["keycloak_id"]] = user_info
 
         except requests.exceptions.RequestException as e:
             logger.error(f"Error fetching users from Keycloak: {e}")
@@ -880,6 +878,9 @@ def get_keycloak_users_from_oidc():
         except ValueError as e:
             logger.error(f"Error parsing users response: {e}")
             return []
+
+    logger.info(f"Retrieved {len(users)} users from Keycloak realm '{realm}'")
+    return list(users.values())
 
 
 def get_keycloak_users_from_oidc_sso_apps(timeout: int = 30):

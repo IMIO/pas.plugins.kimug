@@ -7,6 +7,10 @@
   as Keycloak does. Name the plugin in the logged error.
   [remdub]
 
+- WEB-4557 : Import the members of every group listed in `allowed_groups` with
+  `@@keycloak_users`. Only the first group found in Keycloak was imported.
+  [remdub]
+
 
 ## 2.0.0 (2026-11-16)
 
